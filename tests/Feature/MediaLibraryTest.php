@@ -52,6 +52,23 @@ class MediaLibraryTest extends TestCase
             ->assertSee('Hallstatt in winter')->assertDontSee('Vienna palace');
     }
 
+    public function test_multi_upload_posts_one_file_at_a_time_and_gets_json_back(): void
+    {
+        // The multi-file uploader sends each file as its own JSON request; each one is checked on its own.
+        $json = ['Accept' => 'application/json', 'X-Requested-With' => 'XMLHttpRequest'];
+        foreach (['Lake one', 'Lake two'] as $alt) {
+            $this->actingAs($this->admin, 'admin')->post('/admin/media', ['image' => UploadedFile::fake()->image('a.jpg', 900, 600), 'alt' => $alt], $json)
+                ->assertOk()->assertJsonStructure(['ref', 'alt', 'thumb'])->assertJsonPath('alt', $alt);
+        }
+        $this->actingAs($this->admin, 'admin')->post('/admin/media', ['image' => UploadedFile::fake()->image('b.jpg', 900, 600), 'alt' => ''], $json)
+            ->assertStatus(422)->assertJsonValidationErrors('alt');
+        $this->actingAs($this->admin, 'admin')->post('/admin/media', ['image' => UploadedFile::fake()->create('notes.txt', 1, 'text/plain'), 'alt' => 'x'], $json)
+            ->assertStatus(422)->assertJsonValidationErrors('image');
+        $this->assertSame(2, Media::count());
+
+        $this->actingAs($this->admin, 'admin')->get('/admin/media')->assertOk()->assertSee('Upload images')->assertSee('multiple', false);
+    }
+
     public function test_alt_text_can_be_edited_and_is_required(): void
     {
         $m = $this->upload('Old alt');

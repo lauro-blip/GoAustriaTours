@@ -6,7 +6,7 @@
 @section('heading', 'Media library')
 
 @section('actions')
-<x-button type="button" variant="secondary" x-data x-on:click="$dispatch('media-upload')">Upload image</x-button>
+<x-button type="button" variant="secondary" x-data x-on:click="$dispatch('media-upload')">Upload images</x-button>
 @endsection
 
 @php
@@ -18,26 +18,57 @@
 @section('content')
 <div x-data="mediaLib(@js(['ids' => $pageIds, 'inUse' => $inUse]))" x-on:media-upload.window="upload = true; $nextTick(() => $refs.file?.focus())" class="space-y-5">
 
-    {{-- Upload panel (opens from the header button, or by itself when the library is empty / an upload failed) --}}
+    {{-- Upload panel (opens from the header button, or by itself when the library is empty / an upload failed).
+         Several files at once (choose or drag in); each gets a preview and its own alt text (pre-filled from the file name, required),
+         then they upload one by one to the same endpoint as before (JSON), so every file gets the normal server checks. --}}
     <form x-show="upload" x-cloak method="POST" action="{{ route('admin.media.store') }}" enctype="multipart/form-data"
-          class="rounded-xl border border-line bg-white p-5 shadow-sm" x-data="{ name: '' }">
+          class="rounded-xl border border-line bg-white p-5 shadow-sm" x-data="mediaUploader()" x-on:submit.prevent="start()">
         @csrf
         <div class="flex items-start justify-between gap-4">
-            <h2 class="font-display text-xl text-brand">Upload an image</h2>
-            <button type="button" class="text-sm text-muted underline" x-on:click="upload = false">Close</button>
+            <div>
+                <h2 class="font-display text-xl text-brand">Upload images</h2>
+                <p class="mt-0.5 text-xs text-muted">Choose or drop up to 30 JPG, PNG or WebP files (max 8 MB each). Saved as WebP in 480, 960 and 1600 px.</p>
+            </div>
+            <button type="button" class="text-sm text-muted underline" x-on:click="upload = false" :disabled="busy">Close</button>
         </div>
-        <div class="mt-4 grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end">
-            <label class="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-secondary bg-ivory px-4 py-5 text-center text-sm hover:border-brand">
-                <svg viewBox="0 0 24 24" class="h-6 w-6 text-secondary" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-                <span x-text="name || 'Choose a JPG, PNG or WebP'" class="max-w-full truncate font-medium text-brand"></span>
-                <span class="text-xs text-muted">Max 8 MB. Saved as WebP in 480, 960 and 1600 px.</span>
-                <input x-ref="file" type="file" name="image" accept="image/jpeg,image/png,image/webp" required class="sr-only" x-on:change="name = $event.target.files[0]?.name || ''">
-            </label>
-            <label class="block text-sm">
-                <span class="mb-1 block font-medium text-brand">Alt text <span class="text-muted">(required)</span></span>
-                <input name="alt" required maxlength="190" value="{{ old('alt') }}" placeholder="What the photo shows, e.g. Hallstatt in winter" class="w-full rounded-lg border border-line px-3 py-2">
-            </label>
-            <x-button type="submit" variant="secondary">Upload</x-button>
+
+        <label class="mt-4 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed px-4 py-6 text-center text-sm transition"
+               :class="over ? 'border-brand bg-brand-soft' : 'border-secondary bg-ivory hover:border-brand'"
+               x-on:dragover.prevent="over = true" x-on:dragleave.prevent="over = false" x-on:drop.prevent="over = false; add($event.dataTransfer.files)">
+            <svg viewBox="0 0 24 24" class="h-7 w-7 text-secondary" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            <span class="font-medium text-brand">Drop images here or <span class="underline">choose files</span></span>
+            <span class="text-xs text-muted">You can select several at once</span>
+            <input x-ref="file" type="file" name="image" accept="image/jpeg,image/png,image/webp" multiple class="sr-only" x-on:change="add($event.target.files); $event.target.value = ''">
+        </label>
+
+        <ul class="mt-4 divide-y divide-line rounded-lg border border-line" x-show="queue.length" x-cloak>
+            <template x-for="(f, i) in queue" :key="f.id">
+                <li class="flex items-center gap-3 p-3" :class="f.status === 'error' ? 'bg-red-50' : (f.status === 'done' ? 'bg-green-50' : '')">
+                    <img x-show="f.preview" :src="f.preview" alt="" class="h-14 w-20 flex-none rounded object-cover bg-brand-soft">
+                    <span x-show="! f.preview" class="flex h-14 w-20 flex-none items-center justify-center rounded bg-sand text-xs font-semibold uppercase text-muted" x-text="(f.file.name.split('.').pop() || 'file').slice(0, 5)"></span>
+                    <div class="min-w-0 flex-1">
+                        <label class="block text-xs text-muted"><span class="truncate" x-text="f.file.name + ' · ' + size(f.file.size)"></span>
+                            <input x-show="f.preview" x-model="f.alt" :disabled="f.status === 'uploading' || f.status === 'done'" required maxlength="190" placeholder="Alt text: what the photo shows" aria-label="Alt text"
+                                   class="mt-1 w-full rounded-md border px-2 py-1.5 text-sm text-ink" :class="f.status === 'error' && ! f.alt.trim() ? 'border-red-400' : 'border-line'">
+                        </label>
+                        <p class="mt-1 text-xs" x-show="f.msg" :class="f.status === 'error' ? 'text-red-800' : 'text-green-800'" x-text="f.msg"></p>
+                    </div>
+                    <span class="w-20 flex-none text-right text-xs font-semibold"
+                          :class="{ 'text-secondary': f.status === 'ready', 'text-brand': f.status === 'uploading', 'text-green-800': f.status === 'done', 'text-red-800': f.status === 'error' }"
+                          x-text="{ ready: 'Ready', uploading: 'Uploading…', done: 'Uploaded', error: 'Failed' }[f.status]"></span>
+                    <button type="button" class="flex-none rounded p-1 text-muted hover:bg-sand hover:text-ink disabled:opacity-30" x-on:click="remove(i)" :disabled="f.status === 'uploading'" aria-label="Remove from the list">
+                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    </button>
+                </li>
+            </template>
+        </ul>
+
+        <div class="mt-4 flex flex-wrap items-center gap-3" x-show="queue.length" x-cloak>
+            <x-button type="submit" variant="secondary" x-bind:disabled="busy || ! pending()" class="disabled:opacity-50">
+                <span x-text="busy ? 'Uploading ' + step + ' of ' + total + '…' : 'Upload ' + pending() + ' ' + (pending() === 1 ? 'image' : 'images')"></span>
+            </x-button>
+            <button type="button" class="text-sm text-muted underline" x-on:click="clear()" x-show="! busy">Clear list</button>
+            <p class="text-sm text-muted" x-show="note" x-text="note"></p>
         </div>
     </form>
 
@@ -180,6 +211,64 @@
 </div>
 
 <script>
+    // Multi-file upload queue: previews, alt text per file (pre-filled from the file name), sequential JSON uploads to media.store.
+    function mediaUploader() {
+        const MAX_FILES = 30, MAX_BYTES = 8 * 1024 * 1024, TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+        const altFrom = (name) => {
+            const t = name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+            return /^(img|dsc|image|photo|screenshot|pxl)?\s?\d[\d\s]*$/i.test(t) ? '' : t.charAt(0).toUpperCase() + t.slice(1);
+        };
+        let seq = 0;
+        return {
+            queue: [], over: false, busy: false, note: '', total: 0, step: 0,
+            size(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; },
+            pending() { return this.queue.filter((f) => f.preview && (f.status === 'ready' || f.status === 'error')).length; },
+            add(files) {
+                this.note = '';
+                for (const file of Array.from(files || [])) {
+                    if (this.queue.length >= MAX_FILES) { this.note = `Up to ${MAX_FILES} files at a time.`; break; }
+                    const f = { id: ++seq, file, alt: altFrom(file.name), preview: '', status: 'ready', msg: '' };
+                    if (! TYPES.includes(file.type)) { f.status = 'error'; f.msg = 'Only JPG, PNG or WebP images.'; }
+                    else if (file.size > MAX_BYTES) { f.status = 'error'; f.msg = 'Larger than 8 MB.'; }
+                    else { f.preview = URL.createObjectURL(file); }
+                    this.queue.push(f);
+                }
+            },
+            remove(i) { const [f] = this.queue.splice(i, 1); if (f?.preview) URL.revokeObjectURL(f.preview); },
+            clear() { this.queue.forEach((f) => f.preview && URL.revokeObjectURL(f.preview)); this.queue = []; this.note = ''; },
+            async start() {
+                const todo = this.queue.filter((f) => (f.status === 'ready' || f.status === 'error') && f.preview);
+                const missing = todo.filter((f) => ! f.alt.trim());
+                if (missing.length) {
+                    missing.forEach((f) => { f.status = 'error'; f.msg = 'Alt text is required.'; });
+                    this.note = 'Add alt text to every image first.';
+                    return;
+                }
+                this.busy = true; this.note = ''; this.total = todo.length;
+                this.step = 0;
+                let ok = 0;
+                for (const f of todo) {
+                    this.step++; f.status = 'uploading'; f.msg = '';
+                    const body = new FormData();
+                    body.append('_token', @js(csrf_token()));
+                    body.append('image', f.file);
+                    body.append('alt', f.alt.trim());
+                    try {
+                        const res = await fetch(@js(route('admin.media.store')), { method: 'POST', body, headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+                        const data = await res.json().catch(() => ({}));
+                        if (res.ok) { f.status = 'done'; f.msg = ''; ok++; }
+                        else { f.status = 'error'; f.msg = data.errors ? Object.values(data.errors).flat()[0] : (data.message || `Upload failed (${res.status}).`); }
+                    } catch (e) { f.status = 'error'; f.msg = 'Network error. Check the connection and try again.'; }
+                }
+                this.busy = false;
+                const failed = todo.length - ok;
+                if (ok && ! failed) { this.note = `${ok} ${ok === 1 ? 'image' : 'images'} uploaded. Refreshing…`; setTimeout(() => location.assign(@js(route('admin.media.index'))), 700); }
+                else if (ok) { this.note = `${ok} uploaded, ${failed} failed. Fix the ones in red and upload again, or reload to see the new images.`; }
+                else { this.note = 'Nothing was uploaded. See the messages above.'; }
+            },
+        };
+    }
+
     function mediaLib({ ids, inUse }) {
         let saved = 'grid';
         try { saved = localStorage.getItem('adm-media-view') || 'grid'; } catch (e) {}

@@ -1,11 +1,14 @@
 {{-- Travel Style mega menu (dropdown panel of a built-in header item; data from the layouts.site composer).
-     Each style = a row with a small photo (`{image}-240.webp`), name, one-line text and journey count; promo panel on the right. --}}
+     Each style = a row with a small photo (`{image}-240.webp`), name, one-line text and journey count; promo panel on the right.
+     Heading, hidden styles and the side panel come from Admin > Menus > Mega menus ($menuMega['styles']). --}}
+@php $mm = $menuMega['styles']; @endphp
 <div class="mega">
-    <div class="mega-in sty">
+    <div @class(['mega-in', 'sty', 'no-side' => ! $mm['show_side']])>
         <div>
-            <h5>Travel by what you love</h5>
+            <h5>{{ $mm['heading'] }}</h5>
             <ul class="sty-list">
                 @foreach(config('goaustria.travel_styles', []) as $slug => $st)
+                    @continue(in_array($slug, $mm['hidden'], true))
                     @php $sc = $navStyles[$slug]['count'] ?? 0; @endphp
                     <li><a href="{{ route('packages.index', ['style' => $slug]) }}">
                         <span class="sty-img"><img src="{{ asset('images/'.$st['image'].'-240.webp') }}" alt="" loading="lazy" width="240" height="160"></span>
@@ -13,13 +16,17 @@
                     </a></li>
                 @endforeach
             </ul>
+            @if(! $mm['show_side'] && $mm['more_label'] !== '')<a class="more" href="{{ route('styles.index') }}">{{ $mm['more_label'] }} &rarr;</a>@endif
         </div>
+        @if($mm['show_side'])
+        @php $p = $mm['promo']; $pb = \App\Support\MegaMenus::button($p); @endphp
         <aside class="sty-promo">
-            <p class="mp-k">Personal planning</p>
-            <h5>Not sure which style suits you?</h5>
-            <p>Mix as many as you like. Tell us what you enjoy and a specialist will shape one journey around it.</p>
-            <a class="btn sm" href="{{ route('contact') }}" data-quote data-interest="Travel style advice">Help me choose <i aria-hidden="true">&rarr;</i></a>
-            <a class="sty-all" href="{{ route('styles.index') }}">Explore all travel styles <i aria-hidden="true">&rarr;</i></a>
+            @if($p['kicker'] !== '')<p class="mp-k">{{ $p['kicker'] }}</p>@endif
+            @if($p['title'] !== '')<h5>{{ \App\Support\Menus::fill($p['title'], $brand) }}</h5>@endif
+            @if($p['text'] !== '')<p>{{ \App\Support\Menus::fill($p['text'], $brand) }}</p>@endif
+            @if($p['button'] !== '')<a class="btn sm" href="{{ $pb['href'] }}" @if($pb['quote']) data-quote data-interest="Travel style advice" @endif>{{ $p['button'] }} <i aria-hidden="true">&rarr;</i></a>@endif
+            @if($mm['more_label'] !== '')<a class="sty-all" href="{{ route('styles.index') }}">{{ $mm['more_label'] }} <i aria-hidden="true">&rarr;</i></a>@endif
         </aside>
+        @endif
     </div>
 </div>

@@ -39,7 +39,13 @@ class AppServiceProvider extends ServiceProvider
 
         // The shared site layout (header, footer, quote popup) needs the same nav data on every page.
         View::composer('layouts.site', function ($view) {
-            static $nav = null;
+            // Built once per request (the layout can render more than once, e.g. error pages); a new request rebuilds it,
+            // so a long-running process (tests, queue workers) never shows stale menus after a save.
+            static $nav = null, $forRequest = null;
+            if ($forRequest !== request()) {
+                $nav = null;
+                $forRequest = request();
+            }
             $nav ??= (function () {
                 $site = array_map(fn ($v) => is_string($v) && str_contains($v, '[CONFIRM') ? '' : $v, Setting::all_());
                 $phone = trim((string) ($site['phone'] ?? ''));
@@ -60,6 +66,8 @@ class AppServiceProvider extends ServiceProvider
                     // Admin > Menus (header items, header button, footer columns and texts).
                     'menuHeader' => \App\Support\Menus::header(),
                     'menuFooter' => \App\Support\Menus::footer(),
+                    // Admin > Menus > Mega menus (headings, items shown, side panels of the dropdowns).
+                    'menuMega' => \App\Support\MegaMenus::get(),
                     // Pages from Admin > Pages placed in the About Us menu or the footer.
                     'navPages' => \App\Models\Page::live()->whereNotNull('nav_location')->orderBy('sort_order')->orderBy('title')->get(['slug', 'title', 'nav_location', 'intro'])->groupBy('nav_location'),
                     'navFeatured' => $feat ? \App\Support\Places::card($feat) : null,

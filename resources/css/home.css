@@ -1228,6 +1228,10 @@ html:has(.t3) { scroll-padding-top:96px }
 @media (min-width: 1100px) {
     .t3 .nav > li:nth-child(5) { position: static; }
     .t3 .mega-in.ab { grid-template-columns: 1fr 1fr 0.85fr; }
+    /* parts switched off in Admin > Menus > Mega menus */
+    .t3 .mega-in.ab.no-post { grid-template-columns: 1.6fr 0.85fr; }
+    .t3 .mega-in.ab.no-side { grid-template-columns: 1fr 1fr; }
+    .t3 .mega-in.ab.no-post.no-side, .t3 .mega-in.dmm.no-side, .t3 .mega-in.tt.no-side, .t3 .mega-in.sty.no-side { grid-template-columns: minmax(0, 1fr); }
 }
 .t3 .mega-links { list-style: none; margin: 0; padding: 0; }
 .t3 .mega-links li + li { border-top: 1px solid color-mix(in srgb, var(--dark) 10%, transparent); }

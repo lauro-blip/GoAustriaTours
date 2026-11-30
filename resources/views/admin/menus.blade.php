@@ -11,11 +11,12 @@
 
 @section('content')
 <form method="POST" action="{{ route('admin.menus.update') }}" @submit="dirty = false"
-      x-data="menuEditor(@js(['header' => $header, 'footer' => $footer, 'choices' => $choices, 'headerLabels' => $headerLabels, 'footerLabels' => $footerLabels, 'mega' => $mega]))"
+      x-data="menuEditor(@js(['header' => $header, 'footer' => $footer, 'choices' => $choices, 'headerLabels' => $headerLabels, 'footerLabels' => $footerLabels, 'mega' => $megaMenus, 'megaChoices' => $megaChoices, 'megaKeys' => $mega]))"
       class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
     @csrf @method('PUT')
     <input type="hidden" name="header_json" :value="json(h)">
     <input type="hidden" name="footer_json" :value="json(f)">
+    <input type="hidden" name="mega_json" :value="json(m)">
 
 
     <div class="min-w-0 space-y-6">
@@ -53,6 +54,135 @@
                     <input id="cta-u" type="text" x-model="h.cta_url" maxlength="300" class="{{ $in }}" placeholder="Empty opens the quote form">
                     <p class="mt-1 text-xs text-muted">Leave empty to open the quote form (best for Google Ads leads).</p></div>
             </div>
+        </section>
+
+        {{-- ============ MEGA MENUS (App\Support\MegaMenus) ============ --}}
+        <section class="{{ $card }}" id="mega-menus">
+            <h2 class="text-2xl">Mega menus</h2>
+            <p class="mb-4 text-sm text-muted">The dropdown panels of Destinations, Austria Vacations, Travel Style and About Us (desktop; the mobile menu follows the lists and links). Edit the headings, choose what shows and change the side panel. Journeys, places, tour types and styles themselves come from their own screens.</p>
+
+            <div class="mb-5 flex flex-wrap gap-1 rounded-lg bg-sand/40 p-1" role="tablist" aria-label="Mega menu">
+                @foreach($megaPanels as $pk => $pl)
+                    <button type="button" role="tab" :aria-selected="megaTab === '{{ $pk }}'" @click="megaTab = '{{ $pk }}'"
+                            class="rounded-md px-3 py-1.5 text-sm font-medium" :class="megaTab === '{{ $pk }}' ? 'bg-white text-brand shadow-sm' : 'text-muted hover:text-brand'">{{ $pl }}</button>
+                @endforeach
+            </div>
+
+            {{-- Destinations --}}
+            <div x-show="megaTab === 'destinations'" class="space-y-5">
+                <div class="grid gap-4 sm:grid-cols-3">
+                    <div><label class="mb-1 block text-sm font-medium" for="md-ht">Heading above the photo cards</label><input id="md-ht" type="text" x-model="m.destinations.heading_top" maxlength="40" class="{{ $in }}"></div>
+                    <div><label class="mb-1 block text-sm font-medium" for="md-ha">Heading above the list</label><input id="md-ha" type="text" x-model="m.destinations.heading_all" maxlength="40" class="{{ $in }}"></div>
+                    <div><label class="mb-1 block text-sm font-medium" for="md-ml">Link to /destinations</label><input id="md-ml" type="text" x-model="m.destinations.more_label" maxlength="40" class="{{ $in }}" placeholder="Empty hides the link"></div>
+                </div>
+                <div>
+                    <p class="mb-1 text-sm font-medium">The 4 photo cards</p>
+                    <p class="mb-2 text-xs text-muted">Leave on "Automatic" to show the places with the most journeys. Only places we hold a photo of can be cards.</p>
+                    <div class="grid gap-2 sm:grid-cols-4">
+                        <template x-for="i in [0, 1, 2, 3]" :key="i">
+                            <select class="{{ $in }} text-sm" :aria-label="'Photo card ' + (i + 1)" @change="setTop(i, $event.target.value)">
+                                <option value="" :selected="! m.destinations.top[i]" x-text="'Card ' + (i + 1) + ': automatic'"></option>
+                                <template x-for="p in mc.places.filter((p) => p.photo)" :key="p.key"><option :value="p.key" :selected="m.destinations.top[i] === p.key" x-text="p.name"></option></template>
+                            </select>
+                        </template>
+                    </div>
+                </div>
+                <div>
+                    <p class="mb-2 text-sm font-medium">Places in the list <span class="font-normal text-muted">(untick to hide; places only show when a journey goes there)</span></p>
+                    <div class="flex flex-wrap gap-2">
+                        <template x-for="p in mc.places" :key="p.key">
+                            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-sm" :class="m.destinations.hidden.includes(p.key) ? 'border-dashed border-secondary text-muted line-through' : 'border-line bg-white text-ink'">
+                                <input type="checkbox" class="h-3.5 w-3.5 accent-[#0F3B59]" :checked="! m.destinations.hidden.includes(p.key)" @change="toggleKey(m.destinations.hidden, p.key)"><span x-text="p.name"></span>
+                            </label>
+                        </template>
+                    </div>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div><label class="mb-1 block text-sm font-medium" for="md-side">Right-hand side</label>
+                        <select id="md-side" x-model="m.destinations.side" class="{{ $in }}">@foreach($megaChoices['sides'] as $sk => $sl)<option value="{{ $sk }}">{{ $sl }}</option>@endforeach</select></div>
+                    <div x-show="m.destinations.side === 'package'"><label class="mb-1 block text-sm font-medium" for="md-pkg">Journey to feature</label>
+                        <select id="md-pkg" x-model.number="m.destinations.package_id" class="{{ $in }}"><option value="">Choose a journey…</option><template x-for="p in mc.packages" :key="p.id"><option :value="p.id" :selected="m.destinations.package_id === p.id" x-text="p.title"></option></template></select></div>
+                </div>
+                <p class="text-xs text-muted" x-show="m.destinations.side === 'featured'">Shows the first journey marked "Featured" in Admin &gt; Packages (or the first published one). If there is none, the text panel below shows instead.</p>
+            </div>
+
+            {{-- Austria Vacations --}}
+            <div x-show="megaTab === 'vacations'" x-cloak class="space-y-5">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div><label class="mb-1 block text-sm font-medium" for="mv-h">Heading</label><input id="mv-h" type="text" x-model="m.vacations.heading" maxlength="40" class="{{ $in }}"></div>
+                    <div><label class="mb-1 block text-sm font-medium" for="mv-ml">Link to /austria-vacations</label><input id="mv-ml" type="text" x-model="m.vacations.more_label" maxlength="40" class="{{ $in }}" placeholder="Empty hides the link"></div>
+                </div>
+                <p class="text-xs text-muted">The cards are your tour types (name, tagline, photo): edit them in Admin &gt; Tour types.</p>
+            </div>
+
+            {{-- Travel Style --}}
+            <div x-show="megaTab === 'styles'" x-cloak class="space-y-5">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div><label class="mb-1 block text-sm font-medium" for="ms-h">Heading</label><input id="ms-h" type="text" x-model="m.styles.heading" maxlength="40" class="{{ $in }}"></div>
+                    <div><label class="mb-1 block text-sm font-medium" for="ms-ml">Link to /travel-styles</label><input id="ms-ml" type="text" x-model="m.styles.more_label" maxlength="40" class="{{ $in }}" placeholder="Empty hides the link"></div>
+                </div>
+                <div>
+                    <p class="mb-2 text-sm font-medium">Styles shown <span class="font-normal text-muted">(untick to hide from the menu)</span></p>
+                    <div class="flex flex-wrap gap-2">
+                        <template x-for="st in mc.styles" :key="st.key">
+                            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-sm" :class="m.styles.hidden.includes(st.key) ? 'border-dashed border-secondary text-muted line-through' : 'border-line bg-white text-ink'">
+                                <input type="checkbox" class="h-3.5 w-3.5 accent-[#0F3B59]" :checked="! m.styles.hidden.includes(st.key)" @change="toggleKey(m.styles.hidden, st.key)"><span x-text="st.name"></span>
+                            </label>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            {{-- About Us --}}
+            <div x-show="megaTab === 'about'" x-cloak class="space-y-5">
+                <div class="sm:max-w-xs"><label class="mb-1 block text-sm font-medium" for="ma-h">Heading</label><input id="ma-h" type="text" x-model="m.about.heading" maxlength="40" class="{{ $in }}"></div>
+                <div>
+                    <p class="mb-2 text-sm font-medium">Links <span class="font-normal text-muted">(label, one-line description, link; {brand} is replaced)</span></p>
+                    <div class="space-y-2">
+                        <template x-for="(l, j) in m.about.links" :key="j">
+                            <div class="flex gap-3 rounded-lg border border-line bg-white p-3">
+                                <span class="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-xs font-semibold text-white" x-text="j + 1"></span>
+                                <div class="grid min-w-0 flex-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+                                    <input type="text" x-model="l.label" maxlength="50" placeholder="Label" class="{{ $in }} text-sm" :aria-label="'Link ' + (j + 1) + ' label'">
+                                    <input type="text" x-model="l.text" maxlength="80" placeholder="Short description" class="{{ $in }} text-sm" :aria-label="'Link ' + (j + 1) + ' description'">
+                                    <select class="{{ $in }} text-sm" @change="pick(l, $event.target.value); $event.target.value = ''" :aria-label="'Link ' + (j + 1) + ': pick a page'"><option value="">Pick a page…</option><template x-for="c in choices" :key="c.url"><option :value="c.url" x-text="c.label"></option></template></select>
+                                    <input type="text" x-model="l.url" maxlength="300" placeholder="/page or https://…" class="{{ $in }} text-sm" :aria-label="'Link ' + (j + 1) + ' address'">
+                                </div>
+                                <div class="flex shrink-0 flex-col gap-1">
+                                    <button type="button" class="{{ $sm }}" @click="move(m.about.links, j, -1)" :disabled="j === 0" aria-label="Move up">&uarr;</button>
+                                    <button type="button" class="{{ $sm }}" @click="move(m.about.links, j, 1)" :disabled="j === m.about.links.length - 1" aria-label="Move down">&darr;</button>
+                                    <button type="button" class="{{ $sm }} border-red-300 text-red-800" @click="remove(m.about.links, j)" aria-label="Remove link">&times;</button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                    <button type="button" class="mt-2 text-sm font-semibold text-brand underline" @click="addAboutLink()" x-show="m.about.links.length < 8">+ Add link</button>
+                    <p class="mt-1 text-xs text-muted">Pages placed in "About Us menu" (Admin &gt; Pages) are added after these automatically.</p>
+                </div>
+                <div class="grid gap-3 sm:grid-cols-3">
+                    <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" x-model="m.about.show_legal" class="h-4 w-4 accent-[#0F3B59]"> Show Terms / Privacy / Photo credits</label>
+                    <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" x-model="m.about.show_post" class="h-4 w-4 accent-[#0F3B59]"> Show the latest journal article</label>
+                    <div x-show="m.about.show_post"><label class="sr-only" for="ma-ph">Journal heading</label><input id="ma-ph" type="text" x-model="m.about.post_heading" maxlength="40" class="{{ $in }} text-sm" placeholder="Heading above the article"></div>
+                </div>
+            </div>
+
+            {{-- Side panel of the current tab (same fields for every panel) --}}
+            @foreach(['destinations', 'vacations', 'styles', 'about'] as $pk)
+                <div x-show="megaTab === '{{ $pk }}'" @if($pk !== 'destinations') x-cloak @endif class="mt-6 space-y-3 rounded-lg bg-sand/30 p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-lg">{{ $pk === 'destinations' ? 'Text panel' : 'Side panel' }}</h3>
+                        @if($pk !== 'destinations')<label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" x-model="m.{{ $pk }}.show_side" class="h-4 w-4 accent-[#0F3B59]"> Show the side panel</label>@endif
+                    </div>
+                    @if($pk === 'destinations')<p class="text-xs text-muted">Shown when the right-hand side is set to "Text panel" (or when there is no journey to feature).</p>@endif
+                    <div class="grid gap-3 sm:grid-cols-2" @if($pk !== 'destinations') x-show="m.{{ $pk }}.show_side" @endif>
+                        <div><label class="mb-1 block text-sm font-medium">Small label</label><input type="text" x-model="m.{{ $pk }}.promo.kicker" maxlength="40" class="{{ $in }}"></div>
+                        <div><label class="mb-1 block text-sm font-medium">Title</label><input type="text" x-model="m.{{ $pk }}.promo.title" maxlength="80" class="{{ $in }}"></div>
+                        <div class="sm:col-span-2"><label class="mb-1 block text-sm font-medium">Text</label><textarea x-model="m.{{ $pk }}.promo.text" rows="2" maxlength="240" class="{{ $in }}"></textarea></div>
+                        <div><label class="mb-1 block text-sm font-medium">Button label</label><input type="text" x-model="m.{{ $pk }}.promo.button" maxlength="40" class="{{ $in }}" placeholder="Empty hides the button"></div>
+                        <div><label class="mb-1 block text-sm font-medium">Button link</label><input type="text" x-model="m.{{ $pk }}.promo.url" maxlength="300" class="{{ $in }}" placeholder="Empty opens the quote form"></div>
+                    </div>
+                </div>
+            @endforeach
         </section>
 
         {{-- ============ FOOTER ============ --}}
@@ -141,5 +271,5 @@
         </section>
     </aside>
 </form>
-<form id="menus-reset" method="POST" action="{{ route('admin.menus.reset') }}" onsubmit="return confirm('Reset the header menu and footer to the original?')">@csrf</form>
+<form id="menus-reset" method="POST" action="{{ route('admin.menus.reset') }}" onsubmit="return confirm('Reset the header menu, the mega menus and the footer to the original?')">@csrf</form>
 @endsection

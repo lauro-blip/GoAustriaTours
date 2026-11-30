@@ -1,18 +1,22 @@
-// Admin > Menus (Alpine component "menuEditor"): header items + button, footer columns, footer texts and bottom links.
-// Everything is posted as header_json / footer_json and cleaned server-side by App\Support\Menus.
+// Admin > Menus (Alpine component "menuEditor"): header items + button, the four mega menu panels, footer columns, footer texts and bottom links.
+// Everything is posted as header_json / footer_json / mega_json and cleaned server-side by App\Support\Menus and App\Support\MegaMenus.
 export default (cfg) => ({
     h: cfg.header,
     f: cfg.footer,
+    m: cfg.mega,
+    mc: cfg.megaChoices,
+    megaTab: 'destinations',
     choices: cfg.choices,
     headerLabels: cfg.headerLabels,
     footerLabels: cfg.footerLabels,
-    mega: cfg.mega,
+    mega: cfg.megaKeys,   // built-in header items that have a dropdown
     dirty: false,
 
     init() {
         this.$nextTick(() => {
             this.$watch('h', () => { this.dirty = true; }, { deep: true });
             this.$watch('f', () => { this.dirty = true; }, { deep: true });
+            this.$watch('m', () => { this.dirty = true; }, { deep: true });
         });
         window.addEventListener('beforeunload', (e) => {
             if (!this.dirty) return;
@@ -36,6 +40,15 @@ export default (cfg) => ({
         target.url = url;
         if (!target.label) target.label = this.choices.find((c) => c.url === url)?.label || '';
     },
+    // Mega menus: tick a key in/out of a list (hidden places / styles), pick up to 4 top places.
+    toggleKey(list, key) { const i = list.indexOf(key); if (i === -1) list.push(key); else list.splice(i, 1); },
+    setTop(i, key) {
+        const top = this.m.destinations.top.slice(0, 4);
+        while (top.length < i) top.push('');
+        top[i] = key;
+        this.m.destinations.top = top.filter((k, n) => k && top.indexOf(k) === n);
+    },
+    addAboutLink() { this.m.about.links.push({ label: '', text: '', url: '' }); },
     builtinName(it) { return this.headerLabels[it.key] || ''; },
     hasMega(it) { return this.mega.includes(it.key); },
     json(x) { return JSON.stringify(x); },

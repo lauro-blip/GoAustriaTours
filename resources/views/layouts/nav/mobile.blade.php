@@ -23,9 +23,9 @@
             @case('destinations')
                 <div class="sub"><button type="button" class="sub-t" aria-expanded="false">{{ $mi['label'] }}<i class="caret"></i></button>
                     <div class="sub-l"><div>
-                        <p class="m-k">Top destinations</p>
+                        <p class="m-k">{{ $menuMega['destinations']['heading_top'] }}</p>
                         <div class="m-cards">
-                            @foreach(collect($navPlaces)->filter(fn ($pl) => $pl['imageUrl'])->sortByDesc('count')->take(4) as $key => $pl)
+                            @foreach(\App\Support\MegaMenus::topPlaces($navPlaces, $menuMega['destinations']) as $key => $pl)
                                 <a class="m-card" href="{{ route('packages.index', ['place' => $key]) }}">
                                     <img src="{{ \App\Support\Places::photo($key, 'sm') }}" alt="" loading="lazy" width="240" height="160">
                                     <span><b>{{ $pl['name'] }}</b><small>{{ $count($pl['count']) }}</small></span>{!! $arrow !!}
@@ -33,8 +33,8 @@
                             @endforeach
                         </div>
                         @if(! empty($navPlaces))
-                            <p class="m-k">All destinations</p>
-                            <div class="m-chips">@foreach($navPlaces as $key => $pl)<a href="{{ route('packages.index', ['place' => $key]) }}">{{ $pl['name'] }}</a>@endforeach</div>
+                            <p class="m-k">{{ $menuMega['destinations']['heading_all'] }}</p>
+                            <div class="m-chips">@foreach(\App\Support\MegaMenus::listPlaces($navPlaces, $menuMega['destinations']) as $key => $pl)<a href="{{ route('packages.index', ['place' => $key]) }}">{{ $pl['name'] }}</a>@endforeach</div>
                         @endif
                         <a class="m-all" href="{{ route('destinations.index') }}">Map of all destinations {!! $arrow !!}</a>
                     </div></div>
@@ -67,6 +67,7 @@
                     <div class="sub-l"><div>
                         <ul class="m-rows">
                             @foreach(config('goaustria.travel_styles', []) as $slug => $st)
+                                @continue(in_array($slug, $menuMega['styles']['hidden'], true))
                                 @php $sn = $navStyles[$slug]['count'] ?? 0; @endphp
                                 <li><a href="{{ route('packages.index', ['style' => $slug]) }}"><span><b>{{ $st['name'] }}</b><em>{{ $st['text'] }}</em></span>@if($sn)<small>{{ $sn }}</small>@endif</a></li>
                             @endforeach
@@ -80,12 +81,10 @@
                 <div class="sub"><button type="button" class="sub-t" aria-expanded="false">{{ $mi['label'] }}<i class="caret"></i></button>
                     <div class="sub-l"><div>
                         <ul class="m-rows">
-                            <li><a href="{{ route('about') }}"><span><b>About {{ $brand }}</b><em>Who we are and how we plan your trip</em></span></a></li>
-                            <li><a href="{{ route('journal.index') }}"><span><b>Journal</b><em>Travel ideas and guides to Austria</em></span></a></li>
-                            <li><a href="{{ route('testimonials') }}"><span><b>Guest stories</b><em>What our travellers say</em></span></a></li>
+                            @foreach($menuMega['about']['links'] as $l)<li><a href="{{ \App\Support\Menus::href($l['url']) }}"><span><b>{{ \App\Support\Menus::fill($l['label'], $brand) }}</b>@if($l['text'] !== '')<em>{{ \App\Support\Menus::fill($l['text'], $brand) }}</em>@endif</span></a></li>@endforeach
                             @foreach($navPages['about'] ?? [] as $np)<li><a href="{{ route('pages.show', $np->slug) }}"><span><b>{{ $np->title }}</b>@if($np->intro)<em>{{ \Illuminate\Support\Str::limit($np->intro, 48) }}</em>@endif</span></a></li>@endforeach
                         </ul>
-                        <p class="m-legal"><a href="{{ route('terms') }}">Terms</a><a href="{{ route('privacy') }}">Privacy</a><a href="{{ route('photo-credits') }}">Photo credits</a></p>
+                        @if($menuMega['about']['show_legal'])<p class="m-legal"><a href="{{ route('terms') }}">Terms</a><a href="{{ route('privacy') }}">Privacy</a><a href="{{ route('photo-credits') }}">Photo credits</a></p>@endif
                     </div></div>
                 </div>
                 @break

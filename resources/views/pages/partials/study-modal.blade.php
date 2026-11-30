@@ -18,14 +18,17 @@
         <h2 id="qm-title">Tell us about your trip</h2>
         <p class="qm-for" data-qm-for @if(! $mPackage) hidden @endif>@if($mPackage)Enquiring about: <b>{{ $mPackage->title }}</b>@endif</p>
         <p class="qm-sub">A personal quote from a local Austria expert.</p>
+        {{-- Labels stay for screen readers (.sr-only) but are hidden: placeholders keep the popup short enough to fit without scrolling. --}}
         <div class="fields">
-            <label>First name<input name="first_name" value="{{ $mFailed ? old('first_name') : '' }}" required autocomplete="given-name">@if($mErr('first_name'))<em class="err">{{ $mErr('first_name') }}</em>@endif</label>
-            <label>Last name<input name="last_name" value="{{ $mFailed ? old('last_name') : '' }}" required autocomplete="family-name">@if($mErr('last_name'))<em class="err">{{ $mErr('last_name') }}</em>@endif</label>
-            <label class="wide">Email<input type="email" name="email" value="{{ $mFailed ? old('email') : '' }}" required autocomplete="email">@if($mErr('email'))<em class="err">{{ $mErr('email') }}</em>@endif</label>
-            <label>Country<select name="country" autocomplete="country">@foreach(\App\Support\Countries::options() as $iso => [$dial, $label])<option value="{{ $iso }}" @selected(($mFailed ? old('country', 'US') : 'US') === $iso)>{{ $iso }} {{ $dial }}</option>@endforeach</select></label>
-            <label>Phone<input type="tel" name="phone" value="{{ $mFailed ? old('phone') : '' }}" required inputmode="tel" autocomplete="tel" data-phone>@if($mErr('phone'))<em class="err">{{ $mErr('phone') }}</em>@endif</label>
-            <label>Preferred travel date<input type="date" name="travel_date" value="{{ $mFailed ? old('travel_date') : '' }}" min="{{ now()->format('Y-m-d') }}" max="{{ now()->addYears(3)->format('Y-m-d') }}" data-date>@if($mErr('travel_date'))<em class="err">{{ $mErr('travel_date') }}</em>@else<small class="hint">An approximate date is fine.</small>@endif</label>
-            <label class="wide">Anything we should know? (optional)<textarea name="special_request" rows="3">{{ $mFailed ? old('special_request') : '' }}</textarea></label>
+            <label class="q-half"><span class="sr-only">First name</span><input name="first_name" value="{{ $mFailed ? old('first_name') : '' }}" placeholder="First name" required autocomplete="given-name">@if($mErr('first_name'))<em class="err">{{ $mErr('first_name') }}</em>@endif</label>
+            <label class="q-half"><span class="sr-only">Last name</span><input name="last_name" value="{{ $mFailed ? old('last_name') : '' }}" placeholder="Last name" required autocomplete="family-name">@if($mErr('last_name'))<em class="err">{{ $mErr('last_name') }}</em>@endif</label>
+            <label class="wide"><span class="sr-only">Email</span><input type="email" name="email" value="{{ $mFailed ? old('email') : '' }}" placeholder="Email" required autocomplete="email">@if($mErr('email'))<em class="err">{{ $mErr('email') }}</em>@endif</label>
+            <label class="q-cc"><span class="sr-only">Country</span><select name="country" autocomplete="country">@foreach(\App\Support\Countries::options() as $iso => [$dial, $label])<option value="{{ $iso }}" @selected(($mFailed ? old('country', 'US') : 'US') === $iso)>{{ $iso }} {{ $dial }}</option>@endforeach</select></label>
+            <label class="q-ph"><span class="sr-only">Phone</span><input type="tel" name="phone" value="{{ $mFailed ? old('phone') : '' }}" placeholder="Phone" required inputmode="tel" autocomplete="tel" data-phone>@if($mErr('phone'))<em class="err">{{ $mErr('phone') }}</em>@endif</label>
+            @php $mDate = $mFailed ? old('travel_date') : ''; @endphp
+            {{-- Date inputs cannot show a placeholder, so .q-dph stands in for one until a date is picked (study-modal.js toggles .filled). --}}
+            <label class="wide q-dt{{ $mDate ? ' filled' : '' }}"><span class="sr-only">Preferred travel date (optional, an approximate date is fine)</span><span class="q-dph" aria-hidden="true">Preferred travel date (approximate is fine)</span><input type="date" name="travel_date" value="{{ $mDate }}" min="{{ now()->format('Y-m-d') }}" max="{{ now()->addYears(3)->format('Y-m-d') }}" data-date>@if($mErr('travel_date'))<em class="err">{{ $mErr('travel_date') }}</em>@endif</label>
+            <label class="wide"><span class="sr-only">Anything we should know? (optional)</span><textarea name="special_request" rows="2" placeholder="Anything we should know? (optional)">{{ $mFailed ? old('special_request') : '' }}</textarea></label>
         </div>
         <label class="consent"><input type="checkbox" name="consent" value="1" required><span>{!! \App\Support\Consent::html() !!}</span></label>
         @if($mErr('consent'))<em class="err">{{ $mErr('consent') }}</em>@endif

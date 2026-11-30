@@ -1421,3 +1421,32 @@ html.m-lock { overflow: hidden; }
 .t3 #mobile-menu .m-ph { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px 0 0; font-size: 1.1rem; font-weight: 600; color: #fff; }
 .t3 #mobile-menu .m-ph svg { width: 18px; height: 18px; color: var(--accent); }
 .t3 #mobile-menu .m-note { margin: 0; text-align: center; font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255, 255, 255, 0.5); }
+
+/* Quote popup: no visible labels (they are .sr-only), placeholders instead, so the form fits without scrolling.
+   Name pair and country + phone sit side by side at every width. The date field shows .q-dph until a date is picked. */
+.t3 .qm .fields { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 10px; }
+.t3 .qm .fields > label { grid-column: span 10; }
+.t3 .qm .fields > .q-half { grid-column: span 5; }
+.t3 .qm .fields > .q-cc { grid-column: span 4; }
+.t3 .qm .fields > .q-ph { grid-column: span 6; }
+@media (min-width: 561px) { .t3 .qm .fields > .q-cc { grid-column: span 3; } .t3 .qm .fields > .q-ph { grid-column: span 7; } }
+.t3 .qm input:not([type=checkbox]), .t3 .qm select, .t3 .qm textarea { margin-top: 0; }
+.t3 .qm ::placeholder { color: var(--muted); opacity: 1; }
+.t3 .qm .q-dt { position: relative; }
+.t3 .qm .q-dph { position: absolute; left: 14px; right: 44px; top: 0; height: 46px; display: flex; align-items: center; pointer-events: none; font-size: 0.95rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.t3 .qm .q-dt.filled .q-dph, .t3 .qm .q-dt:focus-within .q-dph { display: none; }
+.t3 .qm .q-dt:not(.filled):not(:focus-within) input { color: transparent; }
+.t3 .qm .q-dt:not(.filled):not(:focus-within) input::-webkit-datetime-edit { color: transparent; }
+.t3 .qm textarea { min-height: 0; }
+.t3 .qm-sub { margin-bottom: 16px; }
+@media (max-width: 560px) { .t3 .qm h2 { font-size: 1.6rem; } }
+.t3 .qm input:not([type=checkbox]), .t3 .qm select { height: 48px; min-height: 48px; }
+.t3 .qm .q-dph { height: 48px; }
+@media (max-width: 560px) {
+    .t3 .qm form { padding: 22px 16px 18px; }
+    .t3 .qm-sub { display: none; }
+    .t3 .qm h2 { margin: 2px 0 14px; }
+    .t3 .qm .consent { margin-top: 10px; font-size: 0.68rem; line-height: 1.4; }
+    .t3 .qm .captcha { margin-top: 10px; }
+    .t3 .qm-submit { margin-top: 12px; }
+}

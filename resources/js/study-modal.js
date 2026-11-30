@@ -10,6 +10,12 @@ export function initQuoteModal() {
     const capErr = dlg.querySelector('[data-qm-captcha-err]');
     const pkgId = dlg.querySelector('[data-qm-package-id]');
     const pkgFor = dlg.querySelector('[data-qm-for]');
+    // Date field "placeholder": .q-dph shows until a date is picked.
+    dlg.querySelectorAll('.q-dt input[type=date]').forEach((i) => {
+        const sync = () => i.closest('.q-dt').classList.toggle('filled', i.value !== '');
+        i.addEventListener('input', sync);
+        i.addEventListener('change', sync);
+    });
     let widgetId = null;
 
     const renderCaptcha = () => {

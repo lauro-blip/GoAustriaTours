@@ -85,6 +85,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('sheets/test', [Admin\SheetsController::class, 'test'])->middleware('throttle:10,1')->name('sheets.test');
         Route::get('media', [Admin\MediaController::class, 'index'])->name('media.index');
         Route::post('media', [Admin\MediaController::class, 'store'])->name('media.store');
+        Route::post('media/bulk', [Admin\MediaController::class, 'bulk'])->name('media.bulk');
+        Route::patch('media/{media}', [Admin\MediaController::class, 'update'])->name('media.update');
         Route::delete('media/{media}', [Admin\MediaController::class, 'destroy'])->name('media.destroy');
     });
 });

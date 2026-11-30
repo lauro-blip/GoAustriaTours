@@ -6,7 +6,7 @@
         <div class="jr">
             @foreach($posts as $post)
                 <article class="jc rv">
-                    <a class="jimg" href="{{ route('journal.show', $post) }}" tabindex="-1" aria-hidden="true"><img src="{{ $post->imageUrl() }}" alt="{{ $post->image_alt }}" loading="lazy" width="800" height="600"></a>
+                    <a class="jimg" href="{{ route('journal.show', $post) }}" tabindex="-1" aria-hidden="true">@php $jSet = \App\Support\Img::srcset($post->imageUrl()); @endphp<img src="{{ $post->imageUrl() }}" @if($jSet) srcset="{{ $jSet }}" sizes="(min-width: 900px) 30vw, 85vw" @endif alt="{{ $post->image_alt }}" loading="lazy" width="800" height="600"></a>
                     <div class="jb">
                         <p class="jmeta">@if($post->category)<span>{{ $post->category }}</span><i aria-hidden="true">&middot;</i>@endif<time datetime="{{ $post->published_at?->toDateString() }}">{{ $post->published_at?->format('M j, Y') }}</time><i aria-hidden="true">&middot;</i><span>{{ $post->readingMinutes() }} min read</span></p>
                         <h3><a href="{{ route('journal.show', $post) }}">{{ $post->title }}</a></h3>

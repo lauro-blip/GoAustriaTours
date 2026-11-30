@@ -1,7 +1,7 @@
 {{-- Home: the difference (dark photo section) with real counts only. --}}
 @php $bg = \App\Support\Blocks::image($d['image'] ?? null); $link2 = (string) ($d['link'] ?? ''); @endphp
 <section class="sec diff">
-    @if($bg)<div class="diff-bg" aria-hidden="true"><img src="{{ $bg['src'] }}" alt="" loading="lazy"></div>@endif
+    @if($bg)<div class="diff-bg" aria-hidden="true"><img src="{{ $bg['src'] }}" @if($bg['srcset']) srcset="{{ $bg['srcset'] }}" sizes="100vw" @endif alt="" loading="lazy"></div>@endif
     <div class="wrap diff-grid">
         <div class="diff-copy rv">
             @include('home._head', ['hc' => false, 'light' => true])

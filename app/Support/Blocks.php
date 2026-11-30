@@ -403,20 +403,10 @@ class Blocks
                 return null;
             }
             $url = fn ($p) => asset("images/{$p}.webp");
-            if (is_file(public_path("images/{$path}-1280.webp"))) {
-                $set = [$url("{$path}-768").' 768w', $url("{$path}-1280").' 1280w'];
-                if (is_file(public_path("images/{$path}-1600.webp"))) {
-                    $set[] = $url("{$path}-1600").' 1600w';
-                }
-                $full = @getimagesize(public_path("images/{$path}.webp"));
-                if ($full && $full[0] > 1600) {
-                    $set[] = $url($path).' '.$full[0].'w';
-                }
+            $src = is_file(public_path("images/{$path}-1280.webp")) ? $url("{$path}-1280") : $url($path);
 
-                return ['src' => $url("{$path}-1280"), 'srcset' => implode(', ', $set), 'alt' => $alt];
-            }
-
-            return ['src' => $url($path), 'srcset' => null, 'alt' => $alt];
+            // Every bundled size (480 / 768 / thumb / 1280 / 1600 / full) so the browser fetches only what the slot needs.
+            return ['src' => $src, 'srcset' => Img::srcset($url($path)) ?: null, 'alt' => $alt];
         }
 
         return null;

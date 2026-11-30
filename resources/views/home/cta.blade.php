@@ -1,7 +1,7 @@
 {{-- Home: full-width photo call to action. --}}
 @php $bg = \App\Support\Blocks::image($d['image'] ?? null); @endphp
 <section class="sec cta2" id="plan">
-    @if($bg)<div class="cta2-bg" aria-hidden="true"><img src="{{ $bg['src'] }}" alt="" loading="lazy"></div>@endif
+    @if($bg)<div class="cta2-bg" aria-hidden="true"><img src="{{ $bg['src'] }}" @if($bg['srcset']) srcset="{{ $bg['srcset'] }}" sizes="100vw" @endif alt="" loading="lazy"></div>@endif
     <div class="wrap center rv">
         @include('home._head', ['hc' => false, 'light' => true])
         <div class="cta2-btns">

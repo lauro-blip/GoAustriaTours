@@ -1,8 +1,8 @@
 {{-- Package card for the home page. Var: $f = {p: Package, image, places, price}. --}}
-@php $p = $f->p; @endphp
+@php $p = $f->p; $pcSet = \App\Support\Img::srcset($f->image); @endphp
 <article class="pc">
     <a class="ph" href="{{ route('packages.show', $p) }}" tabindex="-1" aria-hidden="true">
-        <img src="{{ $f->image }}" alt="" loading="lazy" width="768" height="576">
+        <img src="{{ $f->image }}" @if($pcSet) srcset="{{ $pcSet }}" sizes="(min-width: 1100px) 420px, (min-width: 700px) 46vw, 45vw" @endif alt="" loading="lazy" width="768" height="576">
         @if($p->tourType)<span class="tag">{{ $p->tourType->name }}</span>@endif
         @if($p->nights)<span class="dur"><b>{{ $p->nights + 1 }}</b> days <i>&middot;</i> <b>{{ $p->nights }}</b> nights</span>@endif
     </a>

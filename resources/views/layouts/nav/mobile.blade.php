@@ -8,7 +8,7 @@
 @endphp
 <nav class="mobile mob2" aria-label="Mobile" id="mobile-menu">
     <div class="m-top">
-        <a class="m-logo" href="{{ route('home') }}" aria-label="{{ $brand }}"><img src="{{ $img('logo-white.webp') }}" alt="{{ $brand }}" width="500" height="167" loading="lazy"></a>
+        <a class="m-logo" href="{{ route('home') }}" aria-label="{{ $brand }}"><img src="{{ $img('logo-white-340.webp') }}" alt="{{ $brand }}" width="500" height="167" loading="lazy"></a>
         <button class="close" type="button" data-close-menu aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
 

@@ -15,7 +15,12 @@
     <FilesMatch "\.(woff2|css|js)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
+    <FilesMatch "\.(webp|png|jpe?g|avif|svg|ico)$">
+        Header set Cache-Control "public, max-age=15552000"
+    </FilesMatch>
 </IfModule>
+# On Hostinger the web root is public_html, NOT this folder: the same cache rules live in public_html/.htaccess
+# between "# BEGIN GoAustria cache" and "# END GoAustria cache" (see docs/reference/SEO_CHECKLIST.md).
 
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>

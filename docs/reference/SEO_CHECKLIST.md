@@ -95,3 +95,10 @@ Still open:
 - [ ] Confirm on the live site with PageSpeed Insights (pagespeed.web.dev) after deploying; the keyless PSI API was over its daily quota on 2026-11-30.
 - [ ] If home mobile stays under 80 in PSI: the home is long (hero + quiz + 11 sections). Options: hide a section in Admin > Pages > Home, render the hero quiz's later steps only when reached, and preload or drop the JetBrains Mono label font (it arrives last and triggers one more full layout).
 - [x] Destinations accessibility 94 -> 100 (bronze numerals on cream, place names h3) and Packages 98 -> 100 (sr-only "Journeys" h2 above the cards).
+
+## PSI insights 2026-11-30 (live)
+
+PageSpeed Insights flagged: improve image delivery (563 KiB), render-blocking requests (280 ms), cache lifetimes (133 KiB).
+- [x] Image delivery: every bundled photo family has a `-480` version and cards / ways / place tiles / journal / gallery / CTA + difference backgrounds use `srcset` + `sizes` (`App\Support\Img::srcset`); logos have `-340` versions (33 KB -> 9 KB). The 768px hero slides are already well compressed (re-encoding saved nothing), so Lighthouse's "compression factor" note on them stays.
+- [x] Cache lifetimes: the origin (LiteSpeed) sent `max-age=604800` for everything because the cache rules were only in `laravel_app/public/.htaccess`, which is not the web root. Added a "GoAustria cache" block to `public_html/.htaccess`: CSS/JS/woff2 1 year immutable, images 180 days. If a bundled photo is replaced under the same name, visitors may keep the old one for up to 180 days: give replacements a new file name.
+- [ ] Render-blocking: the only blocking file is the one stylesheet (about 19 KB brotli). Removing it would mean inlining critical CSS into every page; not worth it for 280 ms estimated.

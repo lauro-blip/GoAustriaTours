@@ -63,7 +63,7 @@
 @endphp
 <header class="hdr">
     <div class="wrap">
-        <a class="logo" href="{{ route('home') }}" aria-label="{{ $brand }}"><img class="on-dark" src="{{ $img('logo-white.webp') }}" alt="{{ $brand }}" width="500" height="167"><img class="on-light" loading="lazy" src="{{ $img('logo-navy.webp') }}" alt="" width="500" height="167"></a>
+        <a class="logo" href="{{ route('home') }}" aria-label="{{ $brand }}"><img class="on-dark" src="{{ $img('logo-white.webp') }}" srcset="{{ $img('logo-white-340.webp') }} 340w, {{ $img('logo-white.webp') }} 500w" sizes="(max-width: 1099px) 170px, 230px" alt="{{ $brand }}" width="500" height="167"><img class="on-light" loading="lazy" src="{{ $img('logo-navy.webp') }}" srcset="{{ $img('logo-navy-340.webp') }} 340w, {{ $img('logo-navy.webp') }} 500w" sizes="(max-width: 1099px) 170px, 230px" alt="" width="500" height="167"></a>
         <ul class="nav" aria-label="Main">
             @foreach($mh['items'] as $mi)
                 @continue($mi['hidden'])
@@ -142,7 +142,7 @@
                     @break
                 @case('brand')
                     <div class="fc fc-brand">
-                        <img src="{{ $img('logo-white.webp') }}" alt="{{ $brand }}" width="500" height="167" loading="lazy">
+                        <img src="{{ $img('logo-white-340.webp') }}" srcset="{{ $img('logo-white-340.webp') }} 340w, {{ $img('logo-white.webp') }} 500w" sizes="190px" alt="{{ $brand }}" width="500" height="167" loading="lazy">
                         @if($mf['brand_text'] !== '')<p>{{ \App\Support\Menus::fill($mf['brand_text'], $brand) }}</p>@endif
                     </div>
                     @break

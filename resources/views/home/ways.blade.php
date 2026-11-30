@@ -6,7 +6,8 @@
             @foreach($tourTypes->take(3) as $t)
                 @php $tn = $pkgs->filter(fn ($f) => $f->p->tourType?->id === $t->id)->count(); @endphp
                 <a class="way rv" href="{{ route('tours.show', $t->slug) }}">
-                    <img src="{{ $w($wayImg[$t->slug] ?? $winter[($loop->index + 3) % count($winter)], '-768') }}" alt="" loading="lazy">
+                    @php $wSrc = $w($wayImg[$t->slug] ?? $winter[($loop->index + 3) % count($winter)], '-768'); @endphp
+                    <img src="{{ $wSrc }}" srcset="{{ \App\Support\Img::srcset($wSrc) }}" sizes="(min-width: 900px) 30vw, 85vw" alt="" loading="lazy">
                     @if($tn)<span class="wcount">{{ $tn }} {{ $tn === 1 ? 'journey' : 'journeys' }}</span>@endif
                     <div class="wbody">
                         <h3>{{ $t->name }}</h3>

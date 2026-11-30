@@ -10,7 +10,8 @@
             @foreach($tiles as $key => $pl)
                 <article class="dtile rv">
                     <div class="dt-photo">
-                        <img src="{{ \App\Support\Places::photo($key, 'md') }}" alt="" loading="lazy">
+                        @php $dSrc = \App\Support\Places::photo($key, 'md'); @endphp
+                        <img src="{{ $dSrc }}" srcset="{{ \App\Support\Img::srcset($dSrc) }}" sizes="(min-width: 1200px) 400px, (min-width: 800px) 46vw, 85vw" alt="" loading="lazy">
                         <p class="dt-kick">{{ $pl['count'] }} {{ $pl['count'] === 1 ? 'journey' : 'journeys' }}</p>
                         <div class="dt-title">
                             <h3>{{ $pl['name'] }}</h3>

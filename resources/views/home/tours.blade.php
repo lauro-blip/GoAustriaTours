@@ -19,7 +19,8 @@
         </div>
         <div class="grid" data-grid>
             @foreach($featured as $f)
-                <div class="cell" data-dest="{{ implode(' ', $f->placeKeys) }}">@include('pages.partials.package-card', ['f' => $f])</div>
+                {{-- Cards after the first 6 start hidden (CSS, only when JS runs) so the first layout is light; the pager takes over. --}}
+                <div @class(['cell', 'later' => $loop->index >= 6]) data-dest="{{ implode(' ', $f->placeKeys) }}">@include('pages.partials.package-card', ['f' => $f])</div>
             @endforeach
         </div>
         <nav class="pager" data-pager aria-label="Pagination"></nav>

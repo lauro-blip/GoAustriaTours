@@ -21,6 +21,7 @@ const mobile = $('.t3 .mobile');
 // Mobile menu: the page behind does not scroll while it is open; Escape or the close button closes it.
 const setMenu = (open) => {
     mobile.classList.toggle('open', open);
+    if (open) mobile.classList.add('warm');   // stays rendered after the first open (see home.css: content-visibility)
     document.documentElement.classList.toggle('m-lock', open);
     $$('[data-open-menu]').forEach((b) => b.setAttribute('aria-expanded', String(open)));
     if (open) mobile.querySelector('.close')?.focus({ preventScroll: true });
@@ -44,8 +45,9 @@ $$('[data-tours]').forEach((sec) => {
         const per = perPage();
         const pages = Math.max(1, Math.ceil(list.length / per));
         page = Math.min(page, pages);
-        cells.forEach((c) => { c.hidden = true; });
-        list.slice((page - 1) * per, page * per).forEach((c) => { c.hidden = false; });
+        // Each card gets its final state in one pass (no hide-all-then-show), then the first-paint .later class is no longer needed.
+        const shown = new Set(list.slice((page - 1) * per, page * per));
+        cells.forEach((c) => { const h = ! shown.has(c); if (c.hidden !== h) c.hidden = h; c.classList.remove('later'); });
         const from = list.length ? (page - 1) * per + 1 : 0;
         count.textContent = `Showing ${from}–${Math.min(page * per, list.length)} of ${list.length} tours`;
         pager.innerHTML = '';
@@ -105,7 +107,8 @@ $$('.t3 .nav > li > button, .t3 .nav > li > a.mtrig').forEach((btn) => {
     btn.setAttribute('aria-haspopup', 'true');
     btn.setAttribute('aria-expanded', 'false');
     const sync = () => btn.setAttribute('aria-expanded', String(li.matches(':hover, :focus-within') && !li.classList.contains('esc')));
-    li.addEventListener('mouseenter', () => { li.classList.remove('esc'); sync(); });
+    li.addEventListener('mouseenter', () => { li.classList.remove('esc'); li.classList.add('warm'); sync(); });
+    li.addEventListener('focusin', () => li.classList.add('warm'));
     li.addEventListener('mouseleave', () => { li.classList.remove('esc'); sync(); });
     li.addEventListener('focusin', sync);
     li.addEventListener('focusout', () => setTimeout(sync, 0));

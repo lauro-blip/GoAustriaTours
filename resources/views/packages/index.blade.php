@@ -42,6 +42,7 @@
             @if($filtered) &middot; <a href="{{ route('packages.index') }}">Show all journeys</a>@endif
         </p>
 
+        <h2 class="sr-only">Journeys</h2>
         @forelse($packages as $p)
             @if($loop->first)<div class="grid">@endif
             <div class="cell">@include('pages.partials.package-card', ['f' => \App\Support\Places::card($p)])</div>

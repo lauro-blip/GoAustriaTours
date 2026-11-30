@@ -1156,6 +1156,12 @@ html:has(.t3) { scroll-padding-top:96px }
 
 /* ---- Mega menu round 2: aligned to the page width, header-height hover zone, close grace, equal-height promo, mobile menu CTA ---- */
 .t3 .nav li.esc > .mega, .t3 .nav li.esc > .drop { opacity: 0 !important; visibility: hidden !important; }
+/* Performance: closed mega menus and the closed mobile menu are not rendered at all until first opened (they hold many cards and
+   rows and were laid out on every page load). Hover / focus shows a panel at once; home.js adds .warm on first open so it then
+   stays rendered and the fade-out and grace delay work as before. Without JS hover / focus still reveal it. */
+.t3 .nav > li > .mega { content-visibility: hidden; }
+.t3 .nav > li:hover > .mega, .t3 .nav > li:focus-within > .mega, .t3 .nav > li.warm > .mega { content-visibility: visible; }
+.t3 .mobile:not(.open):not(.warm) { content-visibility: hidden; }
 .t3 .mobile .m-cta { margin-top: 28px; display: grid; gap: 14px; justify-items: stretch; }
 .t3 .mobile .m-cta .btn { justify-content: center; text-align: center; }
 .t3 .mobile .m-ph { text-align: center; font-size: 1.15rem; font-weight: 600; color: #fff; padding: 8px 0; }
@@ -1339,6 +1345,8 @@ html:has(.t3) { scroll-padding-top:96px }
 
 /* Hero quiz: with JS, only the starting step is laid out from the first paint, so the hero never jumps when home.js starts (CLS). */
 .qjs .t3 [data-quiz]:not(.q-ready) .q-step:not(.q-start) { display: none; }
+/* Home tours grid: with JS, only the first 6 cards are laid out on first paint (home.js removes .later once the pager has run). */
+.qjs .t3 [data-grid] > .cell.later { display: none; }
 
 /* The last section before the footer always renders: as a content-visibility placeholder (720px) it is shorter than its real content, which then overlaps the footer CTA (Lighthouse target-size). */
 .t3 main > :last-child { content-visibility: visible; }

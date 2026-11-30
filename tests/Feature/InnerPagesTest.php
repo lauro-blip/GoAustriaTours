@@ -134,7 +134,7 @@ class InnerPagesTest extends TestCase
             ->getContent();
 
         // Each place is listed (and numbered) once.
-        $this->assertSame(1, substr_count($html, '<h5>Salzburg</h5>'));
+        $this->assertSame(1, substr_count($html, '<h3 class="hlx-t">Salzburg</h3>'));
         $this->assertStringNotContainsString('openstreetmap.org', $html);
         $this->assertStringContainsString('application/ld+json', $html);
     }

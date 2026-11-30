@@ -51,7 +51,7 @@
                     <span class="hlx-n" aria-hidden="true">{{ $pl['n'] }}</span>
                     <div class="hlx-b">
                         <p class="hlx-meta">{{ $plural($pl['count'], 'journey') }}@if($pl['region'] !== $pl['name'])<span>{{ $pl['region'] }}</span>@endif</p>
-                        <h5>{{ $pl['name'] }}</h5>
+                        <h3 class="hlx-t">{{ $pl['name'] }}</h3>
                         <p class="hlx-fact">{{ $pl['fact'] }}</p>
                         <a class="plx-more" href="{{ route('packages.index', ['place' => $key]) }}">View {{ $plural($pl['count'], 'journey') }} <i aria-hidden="true">&rarr;</i></a>
                     </div>

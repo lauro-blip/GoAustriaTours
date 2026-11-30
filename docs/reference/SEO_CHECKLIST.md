@@ -71,3 +71,27 @@ Still open:
 - [ ] Confirm with PageSpeed Insights on the live site after deploy. Desktop should now pass CLS, and a large jump from 69 is expected.
 - [ ] If home mobile stays below 90 in PSI, two next steps: (1) lighten the hero animations that never stop: the 24 s zoom and crossfade, the marquee, and the `backdrop-filter` blur on the strip; PSI renders without a GPU. (2) Trim home DOM size: the quiz renders all of its icon-tile steps up front.
 - [ ] Host settings that code cannot fix (`server-response-time`, `uses-long-cache-ttl`): Hostinger's CDN sends `max-age=604800` (7 days) and overrides the 1-year header in `.htaccess`. HTML takes about 0.4 to 0.5 s.
+
+## Re-measured 2026-11-30
+
+Lighthouse 12.8, local server behind the gzip proxy (same method as above). The CPU benchmark again swung from about 240 to 3,400 between runs, so only runs with a steady benchmark are listed.
+
+| Page (mobile) | Performance | Accessibility | Best practices | SEO |
+|---|---|---|---|---|
+| Home | 55 to 65 | 100 | 100 | 100 |
+| Destinations | 68 to 79 | 94 | 100 | 100 |
+| Austria Vacations | 84 to 86 | 100 | 100 | 100 |
+| Tour type (/tours/coach) | 75 to 83 | 100 | 100 | 100 |
+| Packages | 75 to 78 | 98 | 100 | 100 |
+| Package detail | 89 to 93 | 100 | 100 | 100 |
+
+Desktop: home 56 to 77, inner pages 87 to 94.
+
+Home regressed from 77 to 90 (2026-11-25). Cause: main-thread Style & Layout (2 to 3 s at 4x CPU), from a bigger page: 2,365 elements (was 1,775) after the richer mega menus, the mobile menu and the home tours grid listing every journey. Each layout pass is slow per element (web fonts arriving one by one cause several full re-layouts; system fonts cut layout about 25 %). Fixed in this round:
+- Closed mega menus and the closed mobile menu use `content-visibility: hidden` until first opened (`.warm`, home.js), so their cards are not laid out on page load. Home LCP 4.1 s to 3.5 s.
+- Home tours grid: cards after the first 6 carry `.later` and are `display: none` from the first paint when JS runs; the pager sets each card's state in one pass.
+
+Still open:
+- [ ] Confirm on the live site with PageSpeed Insights (pagespeed.web.dev) after deploying; the keyless PSI API was over its daily quota on 2026-11-30.
+- [ ] If home mobile stays under 80 in PSI: the home is long (hero + quiz + 11 sections). Options: hide a section in Admin > Pages > Home, render the hero quiz's later steps only when reached, and preload or drop the JetBrains Mono label font (it arrives last and triggers one more full layout).
+- [x] Destinations accessibility 94 -> 100 (bronze numerals on cream, place names h3) and Packages 98 -> 100 (sr-only "Journeys" h2 above the cards).

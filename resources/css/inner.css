@@ -438,7 +438,7 @@
 .t3 .hlx-n { align-self: start; font-family: var(--head); font-style: italic; font-weight: 400; font-size: 2.6rem; line-height: 1; color: var(--accent); font-variant-numeric: lining-nums; }
 .t3 .hlx-meta { margin: 0; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent-d); }
 .t3 .hlx-meta span { margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--line); font-weight: 500; letter-spacing: 0.12em; color: var(--muted); }
-.t3 .hlx-b h5 { margin: 8px 0 0; font-family: var(--head); font-weight: 500; font-size: 1.4rem; line-height: 1.3; color: var(--navy); }
+.t3 .hlx-b h5, .t3 .hlx-b .hlx-t { margin: 8px 0 0; font-family: var(--head); font-weight: 500; font-size: 1.4rem; line-height: 1.3; color: var(--navy); }
 .t3 .hlx-fact { margin: 8px 0 0; max-width: 520px; font-size: 0.92rem; line-height: 1.7; color: var(--muted); }
 .t3 .hlx-th { width: 132px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; }
 .t3 .hlx-ic { display: grid; place-items: center; width: 132px; color: var(--dark); }
@@ -447,7 +447,7 @@
 @media (max-width: 599px) {
   .t3 .hlx-list li { grid-template-columns: 42px minmax(0, 1fr) 76px; gap: 0 14px; padding: 22px 0; align-items: start; }
   .t3 .hlx-n { font-size: 1.9rem; }
-  .t3 .hlx-b h5 { font-size: 1.15rem; }
+  .t3 .hlx-b h5, .t3 .hlx-b .hlx-t { font-size: 1.15rem; }
   .t3 .hlx-fact { font-size: 0.86rem; }
   .t3 .hlx-meta span { display: block; margin: 3px 0 0; padding: 0; border: 0; }
   .t3 .hlx-th { width: 76px; aspect-ratio: 1; }
@@ -528,6 +528,8 @@
 @media (min-width: 1000px) { .t3 .dst-cols { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 80px; align-items: start; } }
 .t3 .dst-sub { margin: 0 0 18px; font-family: var(--head); font-weight: 500; font-size: 1.5rem; color: var(--navy); }
 .t3 .dst-places .hlx-n { font-size: 2.1rem; }
+/* /destinations list: bronze numerals on the cream background (gold #dba12c on cream is 2.2:1, below the 3:1 large-text minimum) */
+.t3 .dst-all .hlx-n { color: var(--accent-d); }
 .t3 .dst-places .hlx-th, .t3 .dst-places .hlx-ic { width: 112px; }
 .t3 .dst-jr { list-style: none; margin: 0 0 18px; padding: 0; border-top: 1px solid var(--line); }
 .t3 .dst-jr li { border-bottom: 1px solid var(--line); }
